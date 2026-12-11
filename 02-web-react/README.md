@@ -38,12 +38,12 @@ El código está en dos carpetas:
 
 Abre el proyecto en StackBlitz. No necesitas instalar nada.
 
-[![Abrir en StackBlitz](https://developer.stackblitz.com/img/open_in_stackblitz.svg)](https://stackblitz.com/github/ORG/taller-api-rest/tree/main/02-web-react/inicio)
+[![Abrir en StackBlitz](https://developer.stackblitz.com/img/open_in_stackblitz.svg)](https://stackblitz.com/github/OldHus/taller-api-rest/tree/main/02-web-react/inicio)
 
 ### Opción B: en tu computador
 
 ```bash
-git clone https://github.com/ORG/taller-api-rest.git
+git clone git clone https://github.com/OldHus/taller-api-rest.git
 cd taller-api-rest/02-web-react/inicio
 npm install
 npm run dev
