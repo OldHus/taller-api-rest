@@ -4,20 +4,10 @@ import Card from './Card.jsx'
 const URL = 'https://rickandmortyapi.com/api/character'
 
 export default function App() {
-  const [personajes, setPersonajes] = useState([])
-  const [cargando, setCargando] = useState(true)
-  const [error, setError] = useState(null)
+  const personajes = [] // TODO 1: reemplaza esta línea
 
   useEffect(() => {
-    fetch(URL)
-      .then((res) => {
-        // fetch no falla con un 404 o un 500: hay que revisar res.ok
-        if (!res.ok) throw new Error(`El servidor respondió ${res.status}`)
-        return res.json()
-      })
-      .then((data) => setPersonajes(data.results))
-      .catch((err) => setError(err.message))
-      .finally(() => setCargando(false))
+    // TODO 2: pide los datos aquí
   }, [])
 
   return (
@@ -27,19 +17,12 @@ export default function App() {
         <h1>Personajes de Rick and Morty</h1>
       </header>
 
-      {cargando && <p className="mensaje">Cargando personajes…</p>}
-      {error && <p className="mensaje error">Algo salió mal: {error}</p>}
+      {personajes.length === 0 && (
+        <p className="mensaje">Aún no hay personajes. Completa los TODO 1 y 2.</p>
+      )}
 
       <section className="grid">
-        {personajes.map((p) => (
-          <Card
-            key={p.id}
-            nombre={p.name}
-            foto={p.image}
-            estado={p.status}
-            especie={p.species}
-          />
-        ))}
+        {/* TODO 3: dibuja una tarjeta por cada personaje */}
       </section>
     </main>
   )
