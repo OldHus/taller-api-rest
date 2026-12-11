@@ -1,0 +1,14 @@
+# Dependencias y builds
+node_modules/
+dist/
+
+# Secretos: nunca se suben
+05-spotify/config.js
+.env
+.env.*
+
+# Editores y sistema
+.DS_Store
+.idea/
+.vscode/
+*.log

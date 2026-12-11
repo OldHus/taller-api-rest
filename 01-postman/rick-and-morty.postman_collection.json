@@ -1,0 +1,235 @@
+{
+  "info": {
+    "name": "Taller API REST | Rick and Morty",
+    "description": "Colección del taller de API REST de la Computer Society UNAL. Como el api esta open, no es necesario un API key",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Lista de personajes",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Responde 200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('Trae una lista en results', () => pm.expect(pm.response.json().results).to.be.an('array'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/character",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "character"
+          ]
+        },
+        "description": "Lista paginada. Mira el objeto `info` (cuántos hay, cuántas páginas) y el arreglo `results`."
+      }
+    },
+    {
+      "name": "2. Un personaje por id",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Responde 200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('Es Rick Sanchez', () => pm.expect(pm.response.json().name).to.eql('Rick Sanchez'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/character/1",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "character",
+            "1"
+          ]
+        },
+        "description": "Un solo recurso, identificado por su id en la URL (path param)."
+      }
+    },
+    {
+      "name": "3. Filtros con query params",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Responde 200 OK', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/character/?name=rick&status=alive",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "character"
+          ],
+          "query": [
+            {
+              "key": "name",
+              "value": "rick"
+            },
+            {
+              "key": "status",
+              "value": "alive"
+            }
+          ]
+        },
+        "description": "Los query params van después del `?` y se separan con `&`. Prueba cambiar `alive` por `dead`."
+      }
+    },
+    {
+      "name": "4. Paginación",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Responde 200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('Hay página anterior', () => pm.expect(pm.response.json().info.prev).to.not.be.null);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/character/?page=2",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "character"
+          ],
+          "query": [
+            {
+              "key": "page",
+              "value": "2"
+            }
+          ]
+        },
+        "description": "Pide la página 2. Compara `info.prev` e `info.next` con la página 1."
+      }
+    },
+    {
+      "name": "5. Provocar un 404",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Responde 404 Not Found', () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/character/99999",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "character",
+            "99999"
+          ]
+        },
+        "description": "Este personaje no existe. Mira el código de estado y lee el body del error."
+      }
+    },
+    {
+      "name": "6. Otro recurso: episodios",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Responde 200 OK', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/episode/1",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "episode",
+            "1"
+          ]
+        },
+        "description": "Mismo patrón, otro recurso. Fíjate que `characters` trae URLs a otros recursos."
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://rickandmortyapi.com/api"
+    }
+  ]
+}

@@ -1,0 +1,137 @@
+:root {
+  --bg: #0f1a2e;
+  --panel: #172640;
+  --panel-2: #1f3358;
+  --line: #2c4470;
+  --text: #f2f6fb;
+  --muted: #9fb2cc;
+  --acento: #ff8a70;
+  --vivo: #4ade80;
+  --muerto: #ff6b5b;
+  --mono: ui-monospace, 'JetBrains Mono', Consolas, monospace;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); }
+
+main {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 40px 24px 64px;
+}
+
+/* Encabezado */
+header { margin-bottom: 32px; }
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--muted);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 6px 14px 6px 6px;
+  margin: 0 0 16px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.eyebrow b {
+  background: var(--vivo);
+  color: #0b1424;
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-weight: 700;
+}
+
+h1 { margin: 0; font-size: 36px; letter-spacing: -0.5px; }
+
+/* Mensajes de estado */
+.mensaje {
+  background: var(--panel);
+  border: 1px dashed var(--line);
+  border-radius: 16px;
+  padding: 32px;
+  text-align: center;
+  font-size: 17px;
+  color: var(--muted);
+  margin: 0 0 24px;
+}
+.mensaje.error {
+  border-style: solid;
+  border-color: var(--muerto);
+  background: #3a1f24;
+  color: #ffd9d0;
+}
+
+/* Grilla de tarjetas */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 20px;
+}
+
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  overflow: hidden;
+  transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+}
+.card:hover {
+  transform: translateY(-4px);
+  background: var(--panel-2);
+  border-color: #3b5785;
+}
+
+.foto { position: relative; }
+.foto img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  display: block;
+  background: var(--line);
+}
+
+/* Etiqueta de estado sobre la foto */
+.estado {
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text);
+  background: rgba(11, 20, 36, 0.78);
+  backdrop-filter: blur(4px);
+  border-radius: 999px;
+  padding: 4px 10px;
+}
+.estado::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+.estado-alive::before { background: var(--vivo); }
+.estado-dead::before { background: var(--muerto); }
+
+.card-body { padding: 14px 16px 18px; }
+.card h3 {
+  margin: 0 0 4px;
+  font-size: 17px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.especie { margin: 0; font-size: 14px; color: var(--muted); }

@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spotify | Taller API REST</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231F3358'/%3E%3Ccircle cx='32' cy='32' r='18' fill='%231DB954'/%3E%3Cpath d='M23 27c6-2 13-1.5 19 1.5M24.5 33c5-1.5 10.5-1 15 1.5M26 38.5c3.5-1 7.5-.7 11 1' stroke='%231F3358' stroke-width='3' stroke-linecap='round' fill='none'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #0f1a2e;
+      --panel: #172640;
+      --panel-2: #1f3358;
+      --line: #2c4470;
+      --text: #f2f6fb;
+      --muted: #9fb2cc;
+      --green: #1db954;
+      --green-2: #1ed760;
+      --coral: #ff8a70;
+      --mono: ui-monospace, 'JetBrains Mono', Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--text); }
+    main { max-width: 1120px; margin: 0 auto; padding: 40px 24px 64px; }
+
+    /* Encabezado */
+    .top { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+    .eyebrow { font-family: var(--mono); font-size: 13px; color: var(--green-2); margin: 0 0 8px; }
+    h1 { margin: 0; font-size: 34px; letter-spacing: -0.5px; }
+    .perfil { display: inline-flex; align-items: center; gap: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 6px 8px 6px 16px; font-size: 14px; color: var(--muted); }
+    .perfil b { color: var(--text); }
+
+    /* Botones e input */
+    button { font: inherit; font-weight: 700; border: 0; border-radius: 999px; padding: 12px 24px; cursor: pointer; transition: transform .1s, background .15s; }
+    button:active { transform: scale(.97); }
+    .btn-spotify { background: var(--green); color: #0b1424; }
+    .btn-spotify:hover { background: var(--green-2); }
+    .btn-sec { background: transparent; color: var(--muted); border: 1px solid var(--line); padding: 8px 16px; font-size: 13px; }
+    .btn-sec:hover { color: var(--text); border-color: var(--muted); }
+
+    .buscador { display: flex; gap: 10px; margin: 28px 0 0; }
+    .campo { flex: 1; position: relative; }
+    .campo svg { position: absolute; left: 18px; top: 50%; transform: translateY(-50%); width: 20px; height: 20px; color: var(--muted); }
+    input { width: 100%; font: inherit; font-size: 16px; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 14px 18px 14px 48px; outline: none; }
+    input:focus { border-color: var(--green); }
+    input::placeholder { color: #7189ab; }
+
+    /* Pantalla sin sesión */
+    .bienvenida { margin-top: 32px; background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 40px; text-align: center; }
+    .bienvenida p { color: var(--muted); max-width: 520px; margin: 0 auto 24px; line-height: 1.5; }
+
+    /* Reproductor */
+    .player { margin-top: 24px; background: linear-gradient(135deg, #1f3358, #172640); border: 1px solid var(--line); border-radius: 20px; padding: 16px; }
+    .player iframe { width: 100%; height: 152px; border: 0; border-radius: 12px; display: block; }
+    .player iframe.alto { height: 352px; }
+    .player .pie { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 12px; flex-wrap: wrap; }
+    .nota { font-size: 13px; color: var(--muted); margin: 0; }
+    .btn-abrir { display: inline-flex; align-items: center; gap: 8px; background: var(--text); color: #0b1424; text-decoration: none; font-weight: 700; font-size: 14px; border-radius: 999px; padding: 10px 18px; }
+    .btn-abrir:hover { background: #fff; }
+
+    /* Resultados: filas horizontales */
+    .seccion { margin-top: 32px; }
+    .seccion h2 { margin: 0 0 12px; font-size: 20px; }
+    .fila { display: grid; grid-auto-flow: column; grid-auto-columns: 168px; gap: 16px; overflow-x: auto; padding-bottom: 8px; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+
+    .card { background: var(--panel); border: 2px solid transparent; border-radius: 14px; padding: 12px; cursor: pointer; transition: background .15s, transform .15s; position: relative; outline: none; }
+    .card:hover, .card:focus-visible { background: var(--panel-2); transform: translateY(-2px); }
+    .card.activa { border-color: var(--green); background: var(--panel-2); }
+    .portada { position: relative; }
+    .card img, .card .sin-foto { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; border-radius: 8px; background: var(--line); }
+    .card.artista img, .card.artista .sin-foto { border-radius: 50%; }
+    .play { position: absolute; right: 8px; bottom: 8px; width: 40px; height: 40px; border-radius: 50%; background: var(--green); display: grid; place-items: center; opacity: 0; transform: translateY(6px); transition: .15s; box-shadow: 0 6px 16px rgba(0,0,0,.35); }
+    .play svg { width: 16px; height: 16px; margin-left: 2px; }
+    .card:hover .play, .card.activa .play, .card:focus-visible .play { opacity: 1; transform: none; }
+    .card p { margin: 10px 0 2px; font-weight: 700; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .card span { display: block; font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .vacio { color: var(--muted); margin-top: 24px; }
+
+    /* Avisos y registro de requests */
+    .aviso { background: #3a1f24; border: 1px solid var(--coral); color: #ffd9d0; border-radius: 14px; padding: 14px 18px; margin-top: 20px; line-height: 1.5; }
+    .log { margin-top: 40px; background: #0a1322; border: 1px solid var(--line); border-radius: 16px; padding: 18px 22px; font-family: var(--mono); font-size: 13px; line-height: 1.8; overflow-x: auto; }
+    .log h2 { margin: 0 0 6px; font-size: 13px; color: var(--muted); font-weight: 600; }
+    .log div { white-space: nowrap; }
+    .status { display: inline-block; min-width: 40px; margin-right: 12px; padding: 0 8px; border-radius: 6px; text-align: center; font-weight: 700; }
+    .status.ok { color: #7ee2a0; background: rgba(126,226,160,.12); } .status.bad { color: var(--coral); background: rgba(255,138,112,.14); }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="top">
+      <div>
+        <p class="eyebrow">Authorization: Bearer &lt;token&gt;</p>
+        <h1>El mundo real tiene llaves</h1>
+      </div>
+      <div class="perfil" id="perfil-caja" hidden>
+        <span id="perfil"></span>
+        <button class="btn-sec" type="button" id="logout">Cerrar sesión</button>
+      </div>
+    </div>
+
+    <section id="sin-sesion" class="bienvenida">
+      <p>Inicia sesión con Spotify para obtener un <b>access token</b>. Sin token, el API no te deja pasar.</p>
+      <button class="btn-spotify" id="login">Iniciar sesión con Spotify</button>
+    </section>
+
+    <section id="con-sesion" hidden>
+      <form class="buscador" id="buscar">
+        <div class="campo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="q" placeholder="¿Qué quieres escuchar? Canciones, artistas o álbumes" autocomplete="off" required />
+        </div>
+        <button class="btn-spotify" type="submit">Buscar</button>
+      </form>
+
+      <div class="player" id="player" hidden>
+        <iframe id="embed" title="Reproductor de Spotify" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+        <div class="pie">
+          <p class="nota">Con sesión de Spotify Premium en este navegador suena completa; sin sesión, 30 segundos.</p>
+          <a class="btn-abrir" id="abrir" target="_blank" rel="noopener">Abrir en Spotify <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
+        </div>
+      </div>
+
+      <div id="resultados"></div>
+    </section>
+
+    <div class="aviso" id="aviso" hidden></div>
+
+    <div class="log">
+      <h2>Requests que hizo esta página</h2>
+      <div id="log">Todavía nada.</div>
+    </div>
+  </main>
+
+  <!-- ?v= obliga al navegador a cargar la versión nueva de los scripts -->
+  <script src="config.js?v=4"></script>
+  <script src="app.js?v=4"></script>
+</body>
+</html>
